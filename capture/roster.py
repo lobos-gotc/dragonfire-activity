@@ -97,9 +97,14 @@ def parse_page(hits, res=REF_RES) -> List[Row]:
 
 
 def _same_member(a: Row, b: Row) -> bool:
-    """Same power, and the logins agree or one is missing. Two members with the exact same
-    power are told apart by their login times."""
-    return a.power == b.power and (a.login == b.login or not a.login or not b.login)
+    """Same power, and the logins agree, one is missing, or the names match (a digit of the
+    login misread on one page). Two members with the exact same power are told apart by name
+    and login."""
+    if a.power != b.power:
+        return False
+    if a.login == b.login or not a.login or not b.login:
+        return True
+    return difflib.SequenceMatcher(None, a.name.lower(), b.name.lower()).ratio() >= 0.8
 
 
 def capture(device, ocr, max_pages: int = 20, settle: float = 1.5, log=print) -> List[Row]:
