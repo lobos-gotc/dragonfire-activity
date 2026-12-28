@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mutineers · Power Rankings</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="crest">⚑</span>
+    <div><strong id="allianceName">Alliance</strong><small>Power rankings · Dragonfire</small></div>
+  </div>
+  <nav>
+    <button data-view="overview" class="active">Overview</button>
+    <button data-view="rankings">Rankings</button>
+    <button data-view="activity">Activity</button>
+    <button data-view="history">Snapshots</button>
+  </nav>
+  <button id="lock" class="link" hidden>Lock</button>
+  <label class="picker">Snapshot <select id="snapshot"></select></label>
+</header>
+<main id="content">
+  <form id="unlock" class="unlock">
+    <h1>Mutineers power rankings</h1>
+    <p class="sub">Enter the alliance password to see the rankings.</p>
+    <input type="password" id="password" placeholder="Password" autocomplete="current-password" required>
+    <button type="submit">Unlock</button>
+    <p id="unlockError" class="error" role="alert"></p>
+  </form>
+</main>
+<footer>Read nightly from the in-game Member List. Login times are as shown at capture time.</footer>
+<dialog id="player">
+  <form method="dialog"><button class="close" aria-label="Close">×</button></form>
+  <div id="playerBody"></div>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
