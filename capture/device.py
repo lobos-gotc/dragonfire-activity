@@ -2,6 +2,7 @@
 
 import os
 import struct
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -35,12 +36,24 @@ class Device:
             self._adb = None
             return False
 
+    def _retry(self, fn, tries: int = 3):
+        """MuMu sometimes stalls one transfer while the game is busy loading; a fresh
+        connection gets past it."""
+        for attempt in range(tries):
+            try:
+                return fn()
+            except Exception:
+                if attempt == tries - 1:
+                    raise
+                time.sleep(2)
+                self.connect()
+
     def shell(self, cmd: str) -> str:
-        return self._adb.shell(cmd, timeout_s=30) or ""
+        return self._retry(lambda: self._adb.shell(cmd, timeout_s=30, read_timeout_s=30) or "")
 
     def screenshot(self) -> Image.Image:
         """Raw `screencap` (RGBA pixels): much faster than PNG for a 4K screen."""
-        raw = self._adb.shell("screencap", decode=False, timeout_s=15)
+        raw = self._retry(lambda: self._adb.shell("screencap", decode=False, timeout_s=30, read_timeout_s=30))
         w, h, _ = struct.unpack("<III", raw[:12])
         img = Image.frombuffer("RGBA", (w, h), raw[len(raw) - w * h * 4:], "raw", "RGBA", 0, 1).convert("RGB")
         self.resolution = img.size
