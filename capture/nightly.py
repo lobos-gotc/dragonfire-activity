@@ -76,11 +76,18 @@ def wait_for_home(device, log=print, timeout: float = 180, step: float = 4):
 
 def open_member_list(device, ocr, log=print) -> Optional[int]:
     """Open Alliance Details -> Member List; return the member count shown on Details."""
-    device.tap(*ALLIANCE_BTN)
-    time.sleep(3)
-    text = " ".join(h.text for h in ocr.read_text(device.screenshot(), COUNT_REGION))
-    m = re.search(r"(\S+)\s*/\s*\S+", text)
-    expected = clean_power(m.group(1)) if m else None
+    expected = None
+    for attempt in range(3):
+        # A tile or info popup left open on the map eats the first tap, so tap until Details shows its count.
+        if attempt:
+            wait_for_home(device, log)
+        device.tap(*ALLIANCE_BTN)
+        time.sleep(3)
+        text = " ".join(h.text for h in ocr.read_text(device.screenshot(), COUNT_REGION))
+        m = re.search(r"(\S+)\s*/\s*\S+", text)
+        expected = clean_power(m.group(1)) if m else None
+        if expected:
+            break
     log(f"alliance has {expected if expected else 'an unreadable number of'} members ({text!r})")
     for _ in range(3):
         device.tap(*MEMBERS_TAB)

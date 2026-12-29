@@ -46,7 +46,9 @@ $PY -m capture publish                 # re-encrypt and push local/snapshots.jso
 ## Nightly job
 
 `~/Library/LaunchAgents/com.dragonfire-activity.nightly.plist` runs the nightly command at 2:00 AM and
-logs to `local/nightly.log`. If the Mac is asleep at 2:00, it runs when the Mac wakes.
+logs to `local/nightly.log`. If the Mac is asleep at 2:00, it runs when the Mac wakes. The job runs
+under `caffeinate -is`, so the Mac stays awake until the capture is pushed (`-s` needs the Mac plugged in).
+To wake the Mac before 2:00, run `sudo pmset repeat wakeorpoweron MTWRFSU 01:58:00` once.
 
 ```bash
 launchctl kickstart gui/$(id -u)/com.dragonfire-activity.nightly   # run it now
